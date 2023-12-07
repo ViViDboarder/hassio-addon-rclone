@@ -1,5 +1,6 @@
 # Changelog
 
+<<<<<<< HEAD
 ## 1.7.0
 
 - Use actual file names when constructing rclone file list to support HASS automatic backups
@@ -16,6 +17,9 @@
 ## 1.6.2
 
 - Make username and password optional 
+- Fix protected file filter for real
+- Use protected file filter with timegaps
+- Make user credentials optional
 
 ## 1.6.1
 
