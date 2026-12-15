@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0
+
+- Use actual file names when constructing rclone file list to support HASS automatic backups
+
 ## 1.6.4
 
 - Fix global pip install
