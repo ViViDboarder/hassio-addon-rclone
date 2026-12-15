@@ -10,7 +10,13 @@ DESTINATION=$(bashio::config 'destination')
 
 FILTER='{"IncludeRule": ["*.tar"]}'
 if bashio::config.true 'protected_only'; then
-    FILTER="{\"IncludeRule\": $(find /backup -name "*.tar" -exec tar -xOf "{}" ./backup.json \;| jq -sc 'map(select(.protected) | "\(.slug).tar")')}"
+  PROTECTED_NAMES='[]'
+  while IFS= read -r archive; do
+    if tar -xOf "$archive" ./backup.json 2>/dev/null | jq -e 'any(.[]; .protected)' >/dev/null; then
+      PROTECTED_NAMES=$(jq --arg name "$(basename "$archive")" '. + [$name]' <<<"$PROTECTED_NAMES")
+    fi
+  done < <(find /backup -name "*.tar")
+  FILTER="{\"IncludeRule\": $PROTECTED_NAMES}"
 fi
 
 bashio::log.info "Filter: $FILTER"
