@@ -1,4 +1,4 @@
-ARG BUILD_FROM=homeassistant/aarch64-base
+ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.1.1
 FROM $BUILD_FROM
 
 ENV LANG C.UTF-8
