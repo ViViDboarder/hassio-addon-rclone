@@ -5,17 +5,14 @@ set -eo pipefail
 
 bashio::log.info "Running rclone..."
 
+source /backup-helpers.sh
+
 SYNC_COMMAND=$(bashio::config 'sync_command')
 DESTINATION=$(bashio::config 'destination')
 
 FILTER='{"IncludeRule": ["*.tar"]}'
 if bashio::config.true 'protected_only'; then
-  PROTECTED_NAMES='[]'
-  while IFS= read -r archive; do
-    if tar -xOf "$archive" ./backup.json 2>/dev/null | jq -e 'any(.[]; .protected)' >/dev/null; then
-      PROTECTED_NAMES=$(jq --arg name "$(basename "$archive")" '. + [$name]' <<<"$PROTECTED_NAMES")
-    fi
-  done < <(find /backup -name "*.tar")
+  PROTECTED_NAMES=$(list_protected | sed 's|^/backup/||' | jq -Rcn '[inputs | select(length > 0)]')
   FILTER="{\"IncludeRule\": $PROTECTED_NAMES}"
 fi
 
